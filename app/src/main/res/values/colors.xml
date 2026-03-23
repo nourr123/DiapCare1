@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Couleurs principales - Pastel -->
+    <color name="primary">#B3E5FC</color>        <!-- Bleu pastel clair -->
+    <color name="primary_dark">#81D4FA</color>   <!-- Bleu pastel moyen -->
+    <color name="primary_light">#E1F5FE</color>  <!-- Bleu très clair -->
+    <color name="accent">#C8E6C9</color>         <!-- Vert menthe pastel -->
+    <color name="accent_dark">#A5D6A7</color>    <!-- Vert menthe plus soutenu -->
+
+    <!-- Couleurs neutres - Pastel -->
+    <color name="white">#FFFFFF</color>
+    <color name="off_white">#F8F9FA</color>      <!-- Blanc cassé -->
+    <color name="gray_light">#ECEFF1</color>     <!-- Gris très doux -->
+    <color name="gray_medium">#CFD8DC</color>    <!-- Gris moyen doux -->
+    <color name="gray_dark">#90A4AE</color>      <!-- Gris bleuté doux -->
+
+    <!-- Couleurs d'état - Pastel -->
+    <color name="error">#FFCDD2</color>          <!-- Rouge pastel -->
+    <color name="error_dark">#EF9A9A</color>     <!-- Rouge plus soutenu -->
+    <color name="success">#C8E6C9</color>        <!-- Vert pastel -->
+    <color name="warning">#FFE0B2</color>        <!-- Orange pastel -->
+
+    <!-- Couleurs textes -->
+    <color name="text_primary">#37474F</color>   <!-- Bleu gris foncé -->
+    <color name="text_secondary">#78909C</color> <!-- Bleu gris moyen -->
+    <color name="text_hint">#B0BEC5</color>      <!-- Bleu gris clair -->
+
+    <!-- Couleurs décoratives -->
+    <color name="lavender">#E1BEE7</color>       <!-- Lavande pastel -->
+    <color name="mint">#C8E6C9</color>           <!-- Menthe -->
+    <color name="peach">#FFE0B2</color>
+</resources>
