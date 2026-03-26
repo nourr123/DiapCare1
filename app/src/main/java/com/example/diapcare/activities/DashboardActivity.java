@@ -25,7 +25,6 @@ import java.util.List;
 import java.util.Locale;
 import android.view.LayoutInflater;
 import com.example.diapcare.models.Appointment;
-import java.text.SimpleDateFormat;
 
 public class DashboardActivity extends AppCompatActivity {
 
@@ -69,8 +68,6 @@ public class DashboardActivity extends AppCompatActivity {
         displayReminders();
         loadMedicationCount();
         loadAppointmentCount();
-
-
     }
 
     private void loadUserInfo() {
@@ -150,6 +147,8 @@ public class DashboardActivity extends AppCompatActivity {
             } else if (id == R.id.nav_about) {
                 startActivity(new Intent(this, AboutActivity.class));
                 drawerLayout.closeDrawer(GravityCompat.START);
+            } else if (id == R.id.nav_logout) {
+                logout();
             }
 
             return true;
@@ -222,9 +221,7 @@ public class DashboardActivity extends AppCompatActivity {
     private void displayReminders() {
         int userId = sessionManager.getUserId();
         new Thread(() -> {
-            // Récupérer médicaments actifs
             List<Medication> medications = database.medicationDao().getActiveMedications(userId);
-            // Récupérer rendez-vous du jour
             String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
                     .format(new Date());
             List<Appointment> appointments = database.appointmentDao().getByDate(today);
@@ -233,7 +230,6 @@ public class DashboardActivity extends AppCompatActivity {
                 llRemindersList.removeAllViews();
                 boolean hasReminders = false;
 
-                // Ajouter médicaments
                 if (medications != null && !medications.isEmpty()) {
                     for (Medication med : medications) {
                         ajouterRappelMedicament(med);
@@ -241,7 +237,6 @@ public class DashboardActivity extends AppCompatActivity {
                     }
                 }
 
-                // Ajouter rendez-vous du jour
                 if (appointments != null && !appointments.isEmpty()) {
                     for (Appointment rdv : appointments) {
                         ajouterRappelRendezVous(rdv);
@@ -261,7 +256,6 @@ public class DashboardActivity extends AppCompatActivity {
     }
 
     private void ajouterRappelMedicament(Medication med) {
-        // Parser les horaires
         String timesJson = med.getTimes();
         if (timesJson == null) return;
         timesJson = timesJson.replace("[", "").replace("]", "").replace("\"", "");
@@ -281,7 +275,6 @@ public class DashboardActivity extends AppCompatActivity {
             tvTime.setText(med.getDosage());
             tvTimeBadge.setText(time.trim());
 
-            // Séparateur
             View divider = new View(this);
             divider.setLayoutParams(new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, 1));
@@ -316,12 +309,21 @@ public class DashboardActivity extends AppCompatActivity {
         llRemindersList.addView(divider);
     }
 
+    // ✅ Added logout method
+    private void logout() {
+        sessionManager.logout();
+        Intent intent = new Intent(this, LoginActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
         loadMedicationCount();
         loadAppointmentCount();
         displayWelcomeMessage();
-        displayReminders(); // ← Ajoute cette ligne
+        displayReminders();
     }
 }
