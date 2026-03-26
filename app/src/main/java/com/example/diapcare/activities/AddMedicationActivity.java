@@ -1,5 +1,9 @@
 package com.example.diapcare.activities;
 
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.MenuItem;
@@ -85,7 +89,6 @@ public class AddMedicationActivity extends AppCompatActivity {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 frequencyPerDay = position + 1;
-                // Recalculer automatiquement si les champs sont déjà remplis
                 generateTimesIfReady();
             }
 
@@ -94,7 +97,6 @@ public class AddMedicationActivity extends AppCompatActivity {
         });
     }
 
-    // ✅ NOUVELLE MÉTHODE : Vérifie si on peut générer les horaires
     private void generateTimesIfReady() {
         String intervalStr = etIntervalHours.getText().toString().trim();
         String firstTime = etFirstTime.getText().toString().trim();
@@ -112,7 +114,6 @@ public class AddMedicationActivity extends AppCompatActivity {
     }
 
     private void generateTimes(String firstTime) {
-        // Valider l'espacement
         String intervalStr = etIntervalHours.getText().toString().trim();
         if (TextUtils.isEmpty(intervalStr)) {
             tvIntervalInfo.setText("Veuillez saisir l'espacement entre les prises");
@@ -146,16 +147,11 @@ public class AddMedicationActivity extends AppCompatActivity {
             return;
         }
 
-        // Valider le premier horaire
-        if (TextUtils.isEmpty(firstTime)) {
-            return;
-        }
+        if (TextUtils.isEmpty(firstTime)) return;
 
-        // Générer tous les horaires
         selectedTimes.clear();
         chipGroupTimes.removeAllViews();
 
-        // Parser l'heure de départ
         String[] parts = firstTime.split(":");
         if (parts.length != 2) {
             Toast.makeText(this, "Format d'heure invalide. Utilisez HH:MM", Toast.LENGTH_SHORT).show();
@@ -181,12 +177,9 @@ public class AddMedicationActivity extends AppCompatActivity {
                 String time = timeFormat.format(calendar.getTime());
                 selectedTimes.add(time);
                 addTimeChip(time);
-
-                // Ajouter l'intervalle pour la prochaine prise
                 calendar.add(Calendar.HOUR_OF_DAY, intervalHours);
             }
 
-            // Afficher un message de confirmation
             if (selectedTimes.size() == frequencyPerDay) {
                 tvIntervalInfo.setText("✅ " + frequencyPerDay + " horaires générés");
                 tvIntervalInfo.setTextColor(getColor(R.color.accent_dark));
@@ -208,30 +201,21 @@ public class AddMedicationActivity extends AppCompatActivity {
     }
 
     private void setupListeners() {
-        // ✅ Écouter les changements de l'espacement
         etIntervalHours.setOnFocusChangeListener((v, hasFocus) -> {
-            if (!hasFocus) {
-                generateTimesIfReady();
-            }
+            if (!hasFocus) generateTimesIfReady();
         });
 
-        // ✅ Écouter les changements du premier horaire
         etFirstTime.setOnFocusChangeListener((v, hasFocus) -> {
-            if (!hasFocus) {
-                generateTimesIfReady();
-            }
+            if (!hasFocus) generateTimesIfReady();
         });
 
-        // ✅ Écouter les changements de texte en direct
         etIntervalHours.addTextChangedListener(new android.text.TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 generateTimesIfReady();
             }
-
             @Override
             public void afterTextChanged(android.text.Editable s) {}
         });
@@ -239,12 +223,10 @@ public class AddMedicationActivity extends AppCompatActivity {
         etFirstTime.addTextChangedListener(new android.text.TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 generateTimesIfReady();
             }
-
             @Override
             public void afterTextChanged(android.text.Editable s) {}
         });
@@ -259,7 +241,6 @@ public class AddMedicationActivity extends AppCompatActivity {
         String intervalStr = etIntervalHours.getText().toString().trim();
         String firstTime = etFirstTime.getText().toString().trim();
 
-        // Validation
         if (name.isEmpty()) {
             etMedName.setError("Nom du médicament requis");
             etMedName.requestFocus();
@@ -298,9 +279,7 @@ public class AddMedicationActivity extends AppCompatActivity {
             return;
         }
 
-        // ✅ Vérifier que les horaires ont été générés
         if (selectedTimes.isEmpty()) {
-            // Essayer de générer une dernière fois
             generateTimes(firstTime);
             if (selectedTimes.isEmpty()) {
                 Toast.makeText(this, "Veuillez vérifier vos informations", Toast.LENGTH_SHORT).show();
@@ -308,16 +287,15 @@ public class AddMedicationActivity extends AppCompatActivity {
             }
         }
 
-        // Vérifier que le nombre d'horaires correspond à la fréquence
         if (selectedTimes.size() != frequencyPerDay) {
             generateTimes(firstTime);
             if (selectedTimes.size() != frequencyPerDay) {
-                Toast.makeText(this, "Erreur: " + selectedTimes.size() + " horaires générés au lieu de " + frequencyPerDay, Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Erreur: " + selectedTimes.size() +
+                        " horaires générés au lieu de " + frequencyPerDay, Toast.LENGTH_SHORT).show();
                 return;
             }
         }
 
-        // Convertir les horaires en JSON
         StringBuilder sb = new StringBuilder("[");
         for (int i = 0; i < selectedTimes.size(); i++) {
             sb.append("\"").append(selectedTimes.get(i)).append("\"");
@@ -328,9 +306,7 @@ public class AddMedicationActivity extends AppCompatActivity {
 
         int userId = sessionManager.getUserId();
 
-        Medication medication = new Medication(
-                userId, name, dosage, frequencyPerDay, timesJson
-        );
+        Medication medication = new Medication(userId, name, dosage, frequencyPerDay, timesJson);
         medication.setIntervalHours(interval);
 
         btnSave.setEnabled(false);
@@ -344,6 +320,8 @@ public class AddMedicationActivity extends AppCompatActivity {
                 btnSave.setText("Enregistrer");
 
                 if (id > 0) {
+                    medication.setId((int) id);
+                    planifierNotificationsMedicament(medication);
                     Toast.makeText(AddMedicationActivity.this,
                             "✅ Médicament ajouté avec succès !", Toast.LENGTH_SHORT).show();
                     finish();
@@ -353,6 +331,57 @@ public class AddMedicationActivity extends AppCompatActivity {
                 }
             });
         }).start();
+    }
+
+    private void planifierNotificationsMedicament(Medication medication) {
+        try {
+            String timesJson = medication.getTimes();
+            timesJson = timesJson.replace("[", "").replace("]", "").replace("\"", "");
+            String[] times = timesJson.split(",");
+
+            AlarmManager alarmManager = (AlarmManager) getSystemService(ALARM_SERVICE);
+
+            for (int i = 0; i < times.length; i++) {
+                String time = times[i].trim();
+                String[] parts = time.split(":");
+                if (parts.length != 2) continue;
+
+                int heure = Integer.parseInt(parts[0]);
+                int minute = Integer.parseInt(parts[1]);
+
+                Calendar cal = Calendar.getInstance();
+                cal.set(Calendar.HOUR_OF_DAY, heure);
+                cal.set(Calendar.MINUTE, minute);
+                cal.set(Calendar.SECOND, 0);
+
+                // Si l'heure est déjà passée → demain
+                if (cal.getTimeInMillis() <= System.currentTimeMillis()) {
+                    cal.add(Calendar.DAY_OF_MONTH, 1);
+                }
+
+                Intent intent = new Intent(this, NotificationReceiver.class);
+                intent.putExtra("titre", "💊 Rappel médicament");
+                intent.putExtra("message", "Il est l'heure de prendre : "
+                        + medication.getName() + " — " + medication.getDosage());
+
+                // ID unique pour chaque alarme
+                int alarmId = medication.getId() * 100 + i;
+
+                PendingIntent pendingIntent = PendingIntent.getBroadcast(
+                        this, alarmId, intent,
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    alarmManager.setExactAndAllowWhileIdle(
+                            AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), pendingIntent);
+                } else {
+                    alarmManager.setExact(
+                            AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), pendingIntent);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     @Override

@@ -41,4 +41,6 @@ public interface MedicationDao {
     // ✅ NOUVEAU - Réactiver un médicament
     @Query("UPDATE medications SET isActive = 1 WHERE id = :id")
     void reactivateMedication(int id);
+    @Query("SELECT * FROM medications WHERE isActive = 1")
+    List<Medication> getAllActiveMedications();
 }

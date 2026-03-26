@@ -2,6 +2,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Permissions -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -11,7 +18,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.DiapCare">
-        <!-- SplashScreen - Activité principale -->
+
         <activity
             android:name=".activities.SplashActivity"
             android:exported="true"
@@ -22,38 +29,23 @@
             </intent-filter>
         </activity>
 
-        <!-- Login Activity -->
-        <activity
-            android:name=".activities.LoginActivity"
-            android:exported="false" />
-        <activity
-            android:name=".activities.RegisterActivity"
-            android:exported="false" />
-        <activity
-            android:name=".activities.DashboardActivity"
-            android:exported="false" />
-        <activity
-            android:name=".activities.AddMedicationActivity"
-            android:exported="false" />
+        <activity android:name=".activities.LoginActivity" android:exported="false" />
+        <activity android:name=".activities.RegisterActivity" android:exported="false" />
+        <activity android:name=".activities.DashboardActivity" android:exported="false" />
+        <activity android:name=".activities.AddMedicationActivity" android:exported="false" />
+        <activity android:name=".activities.MedicationListActivity" android:exported="false" />
+        <activity android:name=".activities.EditMedicationActivity" android:exported="false" />
+        <activity android:name=".activities.SettingsActivity" android:exported="false" />
+        <activity android:name=".activities.EditProfileActivity" android:exported="false" />
+        <activity android:name=".activities.HistoryActivity" android:exported="false" />
+        <activity android:name=".activities.AboutActivity" android:exported="false" />
+        <activity android:name=".activities.PharmaciesActivity" android:exported="false" />
+        <!-- Rendez-vous -->
+        <activity android:name=".activities.AppointmentListActivity" android:exported="false" />
+        <activity android:name=".activities.AppointmentFormActivity" android:exported="false" />
+        <receiver android:name=".activities.NotificationReceiver" android:exported="false" />
+        <activity android:name=".activities.NutritionActivity" android:exported="false" />
 
-        <activity
-            android:name=".activities.MedicationListActivity"
-            android:exported="false" />
-        <activity
-            android:name=".activities.EditMedicationActivity"
-            android:exported="false" />
-        <activity
-            android:name=".activities.SettingsActivity"
-            android:exported="false" />
-        <activity
-            android:name=".activities.EditProfileActivity"
-            android:exported="false" />
-        <activity
-            android:name=".activities.HistoryActivity"
-            android:exported="false" />
-        <activity
-            android:name=".activities.AboutActivity"
-            android:exported="false" />
     </application>
 
 </manifest>

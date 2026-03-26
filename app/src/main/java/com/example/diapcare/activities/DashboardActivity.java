@@ -2,12 +2,11 @@ package com.example.diapcare.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.MenuItem;
 import android.view.View;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
@@ -24,6 +23,9 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import android.view.LayoutInflater;
+import com.example.diapcare.models.Appointment;
+import java.text.SimpleDateFormat;
 
 public class DashboardActivity extends AppCompatActivity {
 
@@ -34,10 +36,10 @@ public class DashboardActivity extends AppCompatActivity {
     private AppDatabase database;
     private User currentUser;
 
-    // UI Elements
     private TextView tvWelcome, tvDate;
     private TextView tvNavName, tvNavEmail;
-    private CardView cardMedications, cardAppointments, cardPharmacies, cardHistory, cardSettings;
+    private CardView cardMedications, cardAppointments, cardPharmacies,
+            cardHistory, cardSettings, cardNutrition;
     private LinearLayout llRemindersList;
     private TextView tvNoReminders;
     private TextView tvMedCount;
@@ -48,20 +50,16 @@ public class DashboardActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_dashboard);
 
-        // Initialisation
         sessionManager = new SessionManager(this);
         database = AppDatabase.getInstance(this);
 
-        // Vérifier si l'utilisateur est connecté
         if (!sessionManager.isLoggedIn()) {
             startActivity(new Intent(this, LoginActivity.class));
             finish();
             return;
         }
 
-        // Charger les informations de l'utilisateur
         loadUserInfo();
-
         initViews();
         setupToolbar();
         setupNavigationDrawer();
@@ -69,27 +67,20 @@ public class DashboardActivity extends AppCompatActivity {
         displayWelcomeMessage();
         displayCurrentDate();
         displayReminders();
-
-        // Charger les nombres
         loadMedicationCount();
+        loadAppointmentCount();
+
+
     }
 
     private void loadUserInfo() {
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                int userId = sessionManager.getUserId();
-                currentUser = database.userDao().getUserById(userId);
-
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (currentUser != null) {
-                            sessionManager.createLoginSession(currentUser);
-                        }
-                    }
-                });
-            }
+        new Thread(() -> {
+            int userId = sessionManager.getUserId();
+            currentUser = database.userDao().getUserById(userId);
+            runOnUiThread(() -> {
+                if (currentUser != null)
+                    sessionManager.createLoginSession(currentUser);
+            });
         }).start();
     }
 
@@ -97,18 +88,16 @@ public class DashboardActivity extends AppCompatActivity {
         drawerLayout = findViewById(R.id.drawer_layout);
         navigationView = findViewById(R.id.nav_view);
         toolbar = findViewById(R.id.toolbar);
-
         tvWelcome = findViewById(R.id.tv_welcome);
         tvDate = findViewById(R.id.tv_date);
         llRemindersList = findViewById(R.id.ll_reminders_list);
         tvNoReminders = findViewById(R.id.tv_no_reminders);
-
         cardMedications = findViewById(R.id.card_medications);
         cardAppointments = findViewById(R.id.card_appointments);
         cardPharmacies = findViewById(R.id.card_pharmacies);
         cardHistory = findViewById(R.id.card_history);
         cardSettings = findViewById(R.id.card_settings);
-
+        cardNutrition = findViewById(R.id.card_nutrition);
         tvMedCount = findViewById(R.id.tv_med_count);
         tvAppointmentCount = findViewById(R.id.tv_appointment_count);
     }
@@ -138,87 +127,59 @@ public class DashboardActivity extends AppCompatActivity {
             tvNavEmail.setText(sessionManager.getUserEmail());
         }
 
-        navigationView.setNavigationItemSelectedListener(new NavigationView.OnNavigationItemSelectedListener() {
-            @Override
-            public boolean onNavigationItemSelected(@NonNull MenuItem item) {
-                int id = item.getItemId();
+        navigationView.setNavigationItemSelectedListener(item -> {
+            int id = item.getItemId();
 
-                if (id == R.id.nav_home) {
-                    drawerLayout.closeDrawer(GravityCompat.START);
-                } else if (id == R.id.nav_medications) {
-                    startActivity(new Intent(DashboardActivity.this, MedicationListActivity.class));
-                    drawerLayout.closeDrawer(GravityCompat.START);
-                } else if (id == R.id.nav_appointments) {
-                    Toast.makeText(DashboardActivity.this, "Rendez-vous - À venir", Toast.LENGTH_SHORT).show();
-                    drawerLayout.closeDrawer(GravityCompat.START);
-                } else if (id == R.id.nav_pharmacies) {
-                    Toast.makeText(DashboardActivity.this, "Pharmacies - À venir", Toast.LENGTH_SHORT).show();
-                    drawerLayout.closeDrawer(GravityCompat.START);
-                } else if (id == R.id.nav_history) {
-                    Intent intent = new Intent(DashboardActivity.this, HistoryActivity.class);
-                    startActivity(intent);
-                    drawerLayout.closeDrawer(GravityCompat.START);
-                } else if (id == R.id.nav_settings) {
-                    startActivity(new Intent(DashboardActivity.this, SettingsActivity.class));
-                    drawerLayout.closeDrawer(GravityCompat.START);
-                } else if (id == R.id.nav_about) {
-                    Intent intent = new Intent(DashboardActivity.this, AboutActivity.class);
-                    startActivity(intent);
-                    drawerLayout.closeDrawer(GravityCompat.START);
-                } else if (id == R.id.nav_logout) {
-                    logout();
-                }
-
-                return true;
+            if (id == R.id.nav_home) {
+                drawerLayout.closeDrawer(GravityCompat.START);
+            } else if (id == R.id.nav_medications) {
+                startActivity(new Intent(this, MedicationListActivity.class));
+                drawerLayout.closeDrawer(GravityCompat.START);
+            } else if (id == R.id.nav_appointments) {
+                startActivity(new Intent(this, AppointmentListActivity.class));
+                drawerLayout.closeDrawer(GravityCompat.START);
+            } else if (id == R.id.nav_pharmacies) {
+                startActivity(new Intent(this, PharmaciesActivity.class));
+                drawerLayout.closeDrawer(GravityCompat.START);
+            } else if (id == R.id.nav_history) {
+                startActivity(new Intent(this, HistoryActivity.class));
+                drawerLayout.closeDrawer(GravityCompat.START);
+            } else if (id == R.id.nav_settings) {
+                startActivity(new Intent(this, SettingsActivity.class));
+                drawerLayout.closeDrawer(GravityCompat.START);
+            } else if (id == R.id.nav_about) {
+                startActivity(new Intent(this, AboutActivity.class));
+                drawerLayout.closeDrawer(GravityCompat.START);
             }
+
+            return true;
         });
     }
 
     private void setupClickListeners() {
-        cardMedications.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(DashboardActivity.this, MedicationListActivity.class));
-            }
-        });
+        cardMedications.setOnClickListener(v ->
+                startActivity(new Intent(this, MedicationListActivity.class)));
 
-        cardAppointments.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Toast.makeText(DashboardActivity.this, "Rendez-vous - À venir", Toast.LENGTH_SHORT).show();
-            }
-        });
+        cardAppointments.setOnClickListener(v ->
+                startActivity(new Intent(this, AppointmentListActivity.class)));
 
-        cardPharmacies.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Toast.makeText(DashboardActivity.this, "Pharmacies de garde - À venir", Toast.LENGTH_SHORT).show();
-            }
-        });
+        cardPharmacies.setOnClickListener(v ->
+                startActivity(new Intent(this, PharmaciesActivity.class)));
 
-        cardHistory.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(DashboardActivity.this, HistoryActivity.class);
-                startActivity(intent);
-            }
-        });
+        cardHistory.setOnClickListener(v ->
+                startActivity(new Intent(this, HistoryActivity.class)));
 
-        cardSettings.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(DashboardActivity.this, SettingsActivity.class));
-            }
-        });
+        cardSettings.setOnClickListener(v ->
+                startActivity(new Intent(this, SettingsActivity.class)));
+
+        cardNutrition.setOnClickListener(v ->
+                startActivity(new Intent(this, NutritionActivity.class)));
     }
 
     private void displayWelcomeMessage() {
         String userName = sessionManager.getUserName();
-        if (userName != null && !userName.isEmpty()) {
-            tvWelcome.setText("Bonjour " + userName + " !");
-        } else {
-            tvWelcome.setText("Bonjour !");
-        }
+        tvWelcome.setText((userName != null && !userName.isEmpty())
+                ? "Bonjour " + userName + " !" : "Bonjour !");
     }
 
     private void displayCurrentDate() {
@@ -230,57 +191,137 @@ public class DashboardActivity extends AppCompatActivity {
 
     private void loadMedicationCount() {
         int userId = sessionManager.getUserId();
+        new Thread(() -> {
+            List<Medication> medications = database.medicationDao().getActiveMedications(userId);
+            int count = medications != null ? medications.size() : 0;
+            runOnUiThread(() -> {
+                if (tvMedCount != null) {
+                    tvMedCount.setText(count == 0 ? "Aucun" :
+                            count == 1 ? "1 médicament" : count + " médicaments");
+                    tvMedCount.setTextColor(getColor(
+                            count == 0 ? R.color.text_secondary : R.color.accent_dark));
+                }
+            });
+        }).start();
+    }
 
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                List<Medication> medications = database.medicationDao().getActiveMedications(userId);
-                int count = medications != null ? medications.size() : 0;
-
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (tvMedCount != null) {
-                            if (count == 0) {
-                                tvMedCount.setText("Aucun");
-                                tvMedCount.setTextColor(getColor(R.color.text_secondary));
-                            } else if (count == 1) {
-                                tvMedCount.setText("1 médicament");
-                                tvMedCount.setTextColor(getColor(R.color.accent_dark));
-                            } else {
-                                tvMedCount.setText(count + " médicaments");
-                                tvMedCount.setTextColor(getColor(R.color.accent_dark));
-                            }
-                        }
-                    }
-                });
-            }
+    private void loadAppointmentCount() {
+        new Thread(() -> {
+            int count = database.appointmentDao().count();
+            runOnUiThread(() -> {
+                if (tvAppointmentCount != null) {
+                    tvAppointmentCount.setText(count == 0 ? "Aucun" :
+                            count == 1 ? "1 rendez-vous" : count + " rendez-vous");
+                    tvAppointmentCount.setTextColor(getColor(
+                            count == 0 ? R.color.text_secondary : R.color.accent_dark));
+                }
+            });
         }).start();
     }
 
     private void displayReminders() {
-        boolean hasReminders = false;
+        int userId = sessionManager.getUserId();
+        new Thread(() -> {
+            // Récupérer médicaments actifs
+            List<Medication> medications = database.medicationDao().getActiveMedications(userId);
+            // Récupérer rendez-vous du jour
+            String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+                    .format(new Date());
+            List<Appointment> appointments = database.appointmentDao().getByDate(today);
 
-        if (hasReminders) {
-            llRemindersList.setVisibility(View.VISIBLE);
-            tvNoReminders.setVisibility(View.GONE);
-        } else {
-            llRemindersList.setVisibility(View.GONE);
-            tvNoReminders.setVisibility(View.VISIBLE);
+            runOnUiThread(() -> {
+                llRemindersList.removeAllViews();
+                boolean hasReminders = false;
+
+                // Ajouter médicaments
+                if (medications != null && !medications.isEmpty()) {
+                    for (Medication med : medications) {
+                        ajouterRappelMedicament(med);
+                        hasReminders = true;
+                    }
+                }
+
+                // Ajouter rendez-vous du jour
+                if (appointments != null && !appointments.isEmpty()) {
+                    for (Appointment rdv : appointments) {
+                        ajouterRappelRendezVous(rdv);
+                        hasReminders = true;
+                    }
+                }
+
+                if (hasReminders) {
+                    llRemindersList.setVisibility(View.VISIBLE);
+                    tvNoReminders.setVisibility(View.GONE);
+                } else {
+                    llRemindersList.setVisibility(View.GONE);
+                    tvNoReminders.setVisibility(View.VISIBLE);
+                }
+            });
+        }).start();
+    }
+
+    private void ajouterRappelMedicament(Medication med) {
+        // Parser les horaires
+        String timesJson = med.getTimes();
+        if (timesJson == null) return;
+        timesJson = timesJson.replace("[", "").replace("]", "").replace("\"", "");
+        String[] times = timesJson.split(",");
+
+        for (String time : times) {
+            View item = LayoutInflater.from(this)
+                    .inflate(R.layout.item_reminder, llRemindersList, false);
+
+            TextView tvIcon = item.findViewById(R.id.tv_reminder_icon);
+            TextView tvTitle = item.findViewById(R.id.tv_reminder_title);
+            TextView tvTime = item.findViewById(R.id.tv_reminder_time);
+            TextView tvTimeBadge = item.findViewById(R.id.tv_reminder_time_badge);
+
+            tvIcon.setText("💊");
+            tvTitle.setText(med.getName());
+            tvTime.setText(med.getDosage());
+            tvTimeBadge.setText(time.trim());
+
+            // Séparateur
+            View divider = new View(this);
+            divider.setLayoutParams(new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, 1));
+            divider.setBackgroundColor(getColor(R.color.gray_light));
+
+            llRemindersList.addView(item);
+            llRemindersList.addView(divider);
         }
     }
 
-    private void logout() {
-        sessionManager.logout();
-        startActivity(new Intent(DashboardActivity.this, LoginActivity.class));
-        finish();
-        Toast.makeText(this, "Déconnecté", Toast.LENGTH_SHORT).show();
+    private void ajouterRappelRendezVous(Appointment rdv) {
+        View item = LayoutInflater.from(this)
+                .inflate(R.layout.item_reminder, llRemindersList, false);
+
+        TextView tvIcon = item.findViewById(R.id.tv_reminder_icon);
+        TextView tvTitle = item.findViewById(R.id.tv_reminder_title);
+        TextView tvTime = item.findViewById(R.id.tv_reminder_time);
+        TextView tvTimeBadge = item.findViewById(R.id.tv_reminder_time_badge);
+
+        tvIcon.setText("📅");
+        tvTitle.setText(rdv.getTitre());
+        tvTime.setText(rdv.getMedecin() != null && !rdv.getMedecin().isEmpty()
+                ? "Dr. " + rdv.getMedecin() : "Rendez-vous médical");
+        tvTimeBadge.setText(rdv.getHeure());
+
+        View divider = new View(this);
+        divider.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 1));
+        divider.setBackgroundColor(getColor(R.color.gray_light));
+
+        llRemindersList.addView(item);
+        llRemindersList.addView(divider);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         loadMedicationCount();
+        loadAppointmentCount();
         displayWelcomeMessage();
+        displayReminders(); // ← Ajoute cette ligne
     }
 }

@@ -2,6 +2,7 @@ package com.example.diapcare.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.CountDownTimer;
 import android.text.TextUtils;
 import android.view.View;
 import android.view.animation.Animation;
@@ -28,16 +29,21 @@ public class LoginActivity extends AppCompatActivity {
     private AppDatabase database;
     private SessionManager sessionManager;
 
+    // Variables pour les tentatives
+    private int tentatives = 0;
+    private static final int MAX_TENTATIVES = 3;
+    private static final long DELAI_BLOCAGE = 30000; // 30 secondes
+    private boolean estBloque = false;
+    private CountDownTimer countDownTimer;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
-        // Initialiser la base de données et la session
         database = AppDatabase.getInstance(this);
         sessionManager = new SessionManager(this);
 
-        // ✅ Vérifier si déjà connecté
         if (sessionManager.isLoggedIn()) {
             startActivity(new Intent(LoginActivity.this, DashboardActivity.class));
             finish();
@@ -47,27 +53,14 @@ public class LoginActivity extends AppCompatActivity {
         initViews();
         setupAnimations();
 
-        btnLogin.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                loginUser();
-            }
-        });
+        btnLogin.setOnClickListener(v -> loginUser());
 
-        tvRegister.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(LoginActivity.this, RegisterActivity.class);
-                startActivity(intent);
-            }
-        });
+        tvRegister.setOnClickListener(v ->
+                startActivity(new Intent(LoginActivity.this, RegisterActivity.class)));
 
-        tvForgotPassword.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Toast.makeText(LoginActivity.this, "Récupération de mot de passe - À venir", Toast.LENGTH_SHORT).show();
-            }
-        });
+        tvForgotPassword.setOnClickListener(v ->
+                Toast.makeText(LoginActivity.this,
+                        "Récupération de mot de passe - À venir", Toast.LENGTH_SHORT).show());
 
         setupSocialButtons();
     }
@@ -87,15 +80,15 @@ public class LoginActivity extends AppCompatActivity {
     private void setupSocialButtons() {
         if (btnFacebook != null) {
             btnFacebook.setOnClickListener(v ->
-                    Toast.makeText(LoginActivity.this, "Facebook - À venir", Toast.LENGTH_SHORT).show());
+                    Toast.makeText(this, "Facebook - À venir", Toast.LENGTH_SHORT).show());
         }
         if (btnGoogle != null) {
             btnGoogle.setOnClickListener(v ->
-                    Toast.makeText(LoginActivity.this, "Google - À venir", Toast.LENGTH_SHORT).show());
+                    Toast.makeText(this, "Google - À venir", Toast.LENGTH_SHORT).show());
         }
         if (btnApple != null) {
             btnApple.setOnClickListener(v ->
-                    Toast.makeText(LoginActivity.this, "Apple - À venir", Toast.LENGTH_SHORT).show());
+                    Toast.makeText(this, "Apple - À venir", Toast.LENGTH_SHORT).show());
         }
     }
 
@@ -108,10 +101,12 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void loginUser() {
+        // Vérifier si bloqué
+        if (estBloque) return;
+
         String email = etEmail.getText().toString().trim();
         String password = etPassword.getText().toString().trim();
 
-        // Validation des champs
         if (TextUtils.isEmpty(email)) {
             etEmail.setError("Email requis");
             etEmail.requestFocus();
@@ -127,43 +122,90 @@ public class LoginActivity extends AppCompatActivity {
         btnLogin.setText("Connexion...");
         btnLogin.setEnabled(false);
 
-        // Vérifier dans la base de données
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                User user = database.userDao().login(email, password);
+        new Thread(() -> {
+            User user = database.userDao().login(email, password);
 
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (user != null) {
-                            // ✅ Connexion réussie - Sauvegarder la session
-                            sessionManager.createLoginSession(user);
+            runOnUiThread(() -> {
+                if (user != null) {
+                    // ✅ Connexion réussie — réinitialiser les tentatives
+                    tentatives = 0;
+                    sessionManager.createLoginSession(user);
 
-                            Toast.makeText(LoginActivity.this,
-                                    "Bienvenue " + user.getFullName() + " !",
-                                    Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this,
+                            "Bienvenue " + user.getFullName() + " !",
+                            Toast.LENGTH_SHORT).show();
 
-                            // ✅ REDIRECTION VERS DASHBOARD
-                            Intent intent = new Intent(LoginActivity.this, DashboardActivity.class);
-                            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                            startActivity(intent);
-                            finish();
+                    Intent intent = new Intent(this, DashboardActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                    finish();
 
-                        } else {
-                            Toast.makeText(LoginActivity.this,
-                                    "Email ou mot de passe incorrect",
-                                    Toast.LENGTH_SHORT).show();
-                            resetButton();
-                        }
+                } else {
+                    // ❌ Connexion échouée
+                    tentatives++;
+                    int restantes = MAX_TENTATIVES - tentatives;
+
+                    if (tentatives >= MAX_TENTATIVES) {
+                        // Bloquer l'utilisateur 30 secondes
+                        bloquerConnexion();
+                    } else {
+                        // Afficher le nombre de tentatives restantes
+                        Toast.makeText(this,
+                                "❌ Mot de passe incorrect — " + restantes
+                                        + " tentative(s) restante(s)",
+                                Toast.LENGTH_SHORT).show();
+                        resetButton();
                     }
-                });
-            }
+                }
+            });
         }).start();
+    }
+
+    private void bloquerConnexion() {
+        estBloque = true;
+        btnLogin.setEnabled(false);
+        etEmail.setEnabled(false);
+        etPassword.setEnabled(false);
+
+        // Compte à rebours 30 secondes
+        countDownTimer = new CountDownTimer(DELAI_BLOCAGE, 1000) {
+            @Override
+            public void onTick(long millisUntilFinished) {
+                long secondes = millisUntilFinished / 1000;
+                btnLogin.setText("⏳ Attendez " + secondes + " sec...");
+                btnLogin.setBackgroundTintList(
+                        getColorStateList(R.color.gray_medium));
+            }
+
+            @Override
+            public void onFinish() {
+                // Débloquer après 30 secondes
+                estBloque = false;
+                tentatives = 0;
+                etEmail.setEnabled(true);
+                etPassword.setEnabled(true);
+                etPassword.setText("");
+                resetButton();
+                Toast.makeText(LoginActivity.this,
+                        "✅ Vous pouvez réessayer maintenant",
+                        Toast.LENGTH_SHORT).show();
+            }
+        }.start();
     }
 
     private void resetButton() {
         btnLogin.setText("Se connecter");
         btnLogin.setEnabled(true);
+        btnLogin.setBackgroundTintList(
+                getColorStateList(R.color.primary));
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        // Arrêter le timer si l'activité est détruite
+        if (countDownTimer != null) {
+            countDownTimer.cancel();
+        }
     }
 }

@@ -8,13 +8,11 @@
     android:background="@color/primary_light"
     tools:openDrawer="start">
 
-    <!-- Contenu principal -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- Toolbar élargie (bande plus grande) -->
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
@@ -26,7 +24,6 @@
             android:paddingTop="16dp"
             android:paddingBottom="16dp" />
 
-        <!-- Contenu scrollable -->
         <ScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -83,7 +80,7 @@
 
                 </androidx.cardview.widget.CardView>
 
-                <!-- Section Rappels du jour - Bande plus grande -->
+                <!-- Rappels du jour -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -110,7 +107,6 @@
                         android:orientation="vertical"
                         android:padding="20dp">
 
-                        <!-- Message quand aucun rappel -->
                         <TextView
                             android:id="@+id/tv_no_reminders"
                             android:layout_width="match_parent"
@@ -122,7 +118,6 @@
                             android:padding="24dp"
                             android:visibility="gone" />
 
-                        <!-- Conteneur pour les rappels (sera rempli dynamiquement) -->
                         <LinearLayout
                             android:id="@+id/ll_reminders_list"
                             android:layout_width="match_parent"
@@ -134,7 +129,7 @@
 
                 </androidx.cardview.widget.CardView>
 
-                <!-- Boutons d'accès rapide -->
+                <!-- Accès rapide -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -148,13 +143,12 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:columnCount="2"
-                    android:rowCount="3"
                     android:alignmentMode="alignMargins"
                     android:columnOrderPreserved="false"
                     android:padding="4dp"
                     android:layout_marginBottom="20dp">
 
-                    <!-- Bouton Médicaments -->
+                    <!-- Médicaments -->
                     <androidx.cardview.widget.CardView
                         android:id="@+id/card_medications"
                         android:layout_width="0dp"
@@ -185,7 +179,6 @@
                                 android:textSize="14sp"
                                 android:layout_marginTop="8dp" />
 
-                            <!-- ✅ TextView pour afficher le nombre -->
                             <TextView
                                 android:id="@+id/tv_med_count"
                                 android:layout_width="wrap_content"
@@ -199,7 +192,7 @@
 
                     </androidx.cardview.widget.CardView>
 
-                    <!-- Bouton Rendez-vous -->
+                    <!-- Rendez-vous -->
                     <androidx.cardview.widget.CardView
                         android:id="@+id/card_appointments"
                         android:layout_width="0dp"
@@ -242,7 +235,7 @@
 
                     </androidx.cardview.widget.CardView>
 
-                    <!-- Bouton Pharmacies -->
+                    <!-- Pharmacies -->
                     <androidx.cardview.widget.CardView
                         android:id="@+id/card_pharmacies"
                         android:layout_width="0dp"
@@ -277,7 +270,7 @@
 
                     </androidx.cardview.widget.CardView>
 
-                    <!-- Bouton Historique -->
+                    <!-- Historique -->
                     <androidx.cardview.widget.CardView
                         android:id="@+id/card_history"
                         android:layout_width="0dp"
@@ -312,7 +305,7 @@
 
                     </androidx.cardview.widget.CardView>
 
-                    <!-- Bouton Paramètres -->
+                    <!-- Paramètres -->
                     <androidx.cardview.widget.CardView
                         android:id="@+id/card_settings"
                         android:layout_width="0dp"
@@ -347,6 +340,41 @@
 
                     </androidx.cardview.widget.CardView>
 
+                    <!-- Nutrition -->
+                    <androidx.cardview.widget.CardView
+                        android:id="@+id/card_nutrition"
+                        android:layout_width="0dp"
+                        android:layout_height="110dp"
+                        android:layout_columnWeight="1"
+                        android:layout_margin="8dp"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="2dp"
+                        app:cardBackgroundColor="@color/white">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="🥗"
+                                android:textSize="32sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Nutrition"
+                                android:textColor="@color/text_primary"
+                                android:textSize="14sp"
+                                android:layout_marginTop="8dp" />
+
+                        </LinearLayout>
+
+                    </androidx.cardview.widget.CardView>
+
                 </GridLayout>
 
             </LinearLayout>
@@ -355,7 +383,7 @@
 
     </LinearLayout>
 
-    <!-- Menu latéral (Navigation Drawer) -->
+    <!-- Menu latéral -->
     <com.google.android.material.navigation.NavigationView
         android:id="@+id/nav_view"
         android:layout_width="wrap_content"

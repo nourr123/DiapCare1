@@ -11,6 +11,7 @@ public class SessionManager {
     private static final String KEY_USER_ID = "userId";
     private static final String KEY_USER_EMAIL = "userEmail";
     private static final String KEY_USER_NAME = "userName";
+    private static final String KEY_DIABETES_TYPE = "diabetesType"; // ← Ajout
 
     private SharedPreferences sharedPreferences;
     private SharedPreferences.Editor editor;
@@ -27,6 +28,7 @@ public class SessionManager {
         editor.putInt(KEY_USER_ID, user.getId());
         editor.putString(KEY_USER_EMAIL, user.getEmail());
         editor.putString(KEY_USER_NAME, user.getFullName());
+        editor.putString(KEY_DIABETES_TYPE, user.getDiabetesType()); // ← Ajout
         editor.apply();
     }
 
@@ -44,6 +46,10 @@ public class SessionManager {
 
     public String getUserName() {
         return sharedPreferences.getString(KEY_USER_NAME, null);
+    }
+
+    public String getDiabetesType() { // ← Ajout
+        return sharedPreferences.getString(KEY_DIABETES_TYPE, "Type 2");
     }
 
     public void logout() {

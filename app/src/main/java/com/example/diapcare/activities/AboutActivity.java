@@ -11,7 +11,7 @@ import com.example.diapcare.R;
 public class AboutActivity extends AppCompatActivity {
 
     private Toolbar toolbar;
-    private TextView tvVersion, tvDescription, tvFeatures, tvTeam;
+    private TextView tvVersion, tvDescription, tvTeam;
     private ImageView ivLogo;
 
     @Override
@@ -28,7 +28,6 @@ public class AboutActivity extends AppCompatActivity {
         toolbar = findViewById(R.id.toolbar);
         tvVersion = findViewById(R.id.tv_version);
         tvDescription = findViewById(R.id.tv_description);
-        tvFeatures = findViewById(R.id.tv_features);
         tvTeam = findViewById(R.id.tv_team);
         ivLogo = findViewById(R.id.iv_logo);
     }
@@ -42,24 +41,16 @@ public class AboutActivity extends AppCompatActivity {
     }
 
     private void setupContent() {
-        // Version
-        tvVersion.setText("Version 1.0.0");
+        tvVersion.setText("1.0.0");
 
-        // Description
-        tvDescription.setText("DiapCare est une application mobile dédiée aux personnes diabétiques. " +
-                "Elle vous aide à gérer votre traitement médicamenteux et vos rendez-vous médicaux " +
-                "au quotidien, avec un système de rappels intelligents.");
+        tvDescription.setText(
+                "DiapCare est une application mobile dédiée aux personnes diabétiques. " +
+                        "Elle vous aide à gérer votre traitement médicamenteux et vos rendez-vous " +
+                        "médicaux au quotidien, avec un système de rappels intelligents et des " +
+                        "conseils nutritionnels adaptés à votre type de diabète.");
 
-        // Fonctionnalités
-        tvFeatures.setText("📋 Gestion des médicaments\n" +
-                "🔔 Rappels personnalisés\n" +
-                "📅 Suivi des rendez-vous\n" +
-                "📜 Historique des traitements\n" +
-                "🏪 Pharmacies de garde à proximité\n" +
-                "👤 Gestion du profil utilisateur");
-
-        // Équipe
-        tvTeam.setText("Développé avec 💙 pour la communauté diabétique");
+        tvTeam.setText("Développé avec 💙 pour la communauté diabétique\n\n" +
+                "Une équipe passionnée par la santé numérique");
     }
 
     @Override
