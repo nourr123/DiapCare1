@@ -63,7 +63,6 @@ public class MedicationAdapter extends BaseAdapter {
         holder.tvName.setText(medication.getName());
         holder.tvDosage.setText(medication.getDosage());
 
-        // Afficher les horaires
         String times = medication.getTimes();
         if (times != null && !times.isEmpty()) {
             times = times.replace("[", "").replace("]", "").replace("\"", "");
@@ -72,26 +71,41 @@ public class MedicationAdapter extends BaseAdapter {
             holder.tvTimes.setText("Horaires non définis");
         }
 
-        holder.btnEdit.setOnClickListener(v -> {
-            context.openEditMedication(medication);
-        });
-
-        holder.btnDelete.setOnClickListener(v -> {
-            showDeleteConfirmation(medication, position);
-        });
+        holder.btnEdit.setOnClickListener(v -> context.openEditMedication(medication));
+        holder.btnDelete.setOnClickListener(v -> showDeleteConfirmation(medication, position));
 
         return convertView;
     }
 
     private void showDeleteConfirmation(Medication medication, int position) {
-        new AlertDialog.Builder(context)
-                .setTitle("Supprimer le médicament")
-                .setMessage("Voulez-vous vraiment supprimer " + medication.getName() + " ?")
-                .setPositiveButton("Supprimer", (dialog, which) -> {
-                    deleteMedication(medication, position);
-                })
-                .setNegativeButton("Annuler", null)
-                .show();
+        // Inflate le layout personnalisé
+        View dialogView = LayoutInflater.from(context)
+                .inflate(R.layout.dialog_confirm_delete_medication, null);
+
+        // Mettre le nom du médicament dans le message
+        TextView tvMessage = dialogView.findViewById(R.id.tv_dialog_message);
+        tvMessage.setText("Voulez-vous vraiment supprimer \"" + medication.getName() + "\" ?");
+
+        // Créer le dialog
+        androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(context)
+                .setView(dialogView)
+                .create();
+
+        // Coins arrondis
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
+
+        // Bouton Annuler
+        dialogView.findViewById(R.id.btn_cancel).setOnClickListener(v -> dialog.dismiss());
+
+        // Bouton Supprimer
+        dialogView.findViewById(R.id.btn_confirm).setOnClickListener(v -> {
+            deleteMedication(medication, position);
+            dialog.dismiss();
+        });
+
+        dialog.show();
     }
 
     private void deleteMedication(Medication medication, int position) {

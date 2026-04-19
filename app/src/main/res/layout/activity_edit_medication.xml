@@ -18,7 +18,8 @@
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:fillViewport="true">
 
         <LinearLayout
@@ -27,13 +28,14 @@
             android:orientation="vertical"
             android:padding="20dp">
 
+            <!-- Card formulaire + boutons -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="4dp"
                 app:cardBackgroundColor="@color/white"
-                android:layout_marginBottom="20dp">
+                android:layout_marginBottom="16dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -41,7 +43,7 @@
                     android:orientation="vertical"
                     android:padding="20dp">
 
-                    <!-- Nom du médicament -->
+                    <!-- Nom -->
                     <com.google.android.material.textfield.TextInputLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -49,7 +51,6 @@
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         app:boxStrokeColor="@color/primary_dark"
                         app:hintTextColor="@color/primary_dark">
-
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/et_med_name"
                             android:layout_width="match_parent"
@@ -57,7 +58,6 @@
                             android:hint="Nom du médicament"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp" />
-
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <!-- Dosage -->
@@ -68,7 +68,6 @@
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         app:boxStrokeColor="@color/primary_dark"
                         app:hintTextColor="@color/primary_dark">
-
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/et_dosage"
                             android:layout_width="match_parent"
@@ -76,7 +75,6 @@
                             android:hint="Dosage (ex: 500mg)"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp" />
-
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <!-- Fréquence -->
@@ -95,7 +93,7 @@
                         android:layout_marginBottom="16dp"
                         android:background="@drawable/spinner_background" />
 
-                    <!-- Espacement entre les prises -->
+                    <!-- Espacement -->
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -131,7 +129,7 @@
 
                     </LinearLayout>
 
-                    <!-- Information intervalle -->
+                    <!-- Info intervalle -->
                     <TextView
                         android:id="@+id/tv_interval_info"
                         android:layout_width="wrap_content"
@@ -165,52 +163,59 @@
                         android:background="@android:color/transparent"
                         app:backgroundTint="@android:color/transparent" />
 
+                    <!-- Séparateur -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="#E0E0E0"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginBottom="20dp" />
+
+                    <!-- ✅ Boutons Annuler + Enregistrer DANS la card -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginBottom="12dp">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_cancel"
+                            android:layout_width="0dp"
+                            android:layout_height="52dp"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="8dp"
+                            android:text="Annuler"
+                            android:textAllCaps="false"
+                            app:cornerRadius="26dp"
+                            app:backgroundTint="@color/gray_light" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_save"
+                            android:layout_width="0dp"
+                            android:layout_height="52dp"
+                            android:layout_weight="1"
+                            android:layout_marginStart="8dp"
+                            android:text="Enregistrer"
+                            android:textAllCaps="false"
+                            app:cornerRadius="26dp"
+                            app:backgroundTint="@color/accent" />
+
+                    </LinearLayout>
+
+                    <!-- ✅ Bouton Désactiver DANS la card -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_deactivate"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:text="Désactiver le médicament"
+                        android:textAllCaps="false"
+                        android:textSize="14sp"
+                        app:cornerRadius="26dp"
+                        app:backgroundTint="#F44336" />
+
                 </LinearLayout>
 
             </androidx.cardview.widget.CardView>
-
-            <!-- Boutons -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginTop="8dp">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_cancel"
-                    android:layout_width="0dp"
-                    android:layout_height="52dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="8dp"
-                    android:text="Annuler"
-                    android:textAllCaps="false"
-                    app:cornerRadius="26dp"
-                    app:backgroundTint="@color/gray_light" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_save"
-                    android:layout_width="0dp"
-                    android:layout_height="52dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="8dp"
-                    android:text="Enregistrer"
-                    android:textAllCaps="false"
-                    app:cornerRadius="26dp"
-                    app:backgroundTint="@color/accent" />
-
-            </LinearLayout>
-
-            <!-- Bouton Désactiver -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_deactivate"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="16dp"
-                android:text="Désactiver le médicament"
-                android:textAllCaps="false"
-                android:textSize="14sp"
-                app:cornerRadius="26dp"
-                app:backgroundTint="#F44336" />
 
         </LinearLayout>
 

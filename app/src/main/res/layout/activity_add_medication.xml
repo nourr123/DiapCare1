@@ -6,7 +6,6 @@
     android:background="@color/primary_light"
     android:orientation="vertical">
 
-    <!-- Toolbar - même taille que liste des médicaments (80dp) -->
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
@@ -22,67 +21,112 @@
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:orientation="vertical"
             android:padding="20dp">
 
-            <!-- Carte formulaire -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="4dp"
-                app:cardBackgroundColor="@color/white"
-                android:layout_marginBottom="20dp">
+                app:cardBackgroundColor="@color/white">
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:orientation="vertical"
                     android:padding="20dp">
 
+                    <!-- ── Titre section Informations générales ── -->
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Informations générales"
+                        android:textColor="@color/primary_dark"
+                        android:textSize="13sp"
+                        android:textAllCaps="true"
+                        android:letterSpacing="0.08"
+                        android:fontFamily="sans-serif-medium"
+                        android:paddingBottom="4dp"
+                        android:layout_marginBottom="16dp" />
+
                     <!-- Nom du médicament -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Nom du médicament"
+                        android:textColor="@color/text_primary"
+                        android:textSize="13sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:layout_marginBottom="6dp" />
+
                     <com.google.android.material.textfield.TextInputLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="16dp"
+                        android:layout_marginBottom="20dp"
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         app:boxStrokeColor="@color/primary_dark"
                         app:hintTextColor="@color/primary_dark">
-
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/et_med_name"
                             android:layout_width="match_parent"
                             android:layout_height="56dp"
-                            android:hint="Nom du médicament"
+                            android:hint="ex : Doliprane, Amoxicilline…"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp" />
-
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <!-- Dosage -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Dosage"
+                        android:textColor="@color/text_primary"
+                        android:textSize="13sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:layout_marginBottom="6dp" />
+
                     <com.google.android.material.textfield.TextInputLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="16dp"
+                        android:layout_marginBottom="20dp"
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         app:boxStrokeColor="@color/primary_dark"
                         app:hintTextColor="@color/primary_dark">
-
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/et_dosage"
                             android:layout_width="match_parent"
                             android:layout_height="56dp"
-                            android:hint="Dosage (ex: 500mg, 1 comprimé)"
+                            android:hint="ex : 500mg, 1 comprimé"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp" />
-
                     </com.google.android.material.textfield.TextInputLayout>
+
+                    <!-- Séparateur -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="#E0E0E0"
+                        android:layout_marginBottom="20dp" />
+
+                    <!-- ── Titre section Posologie ── -->
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Posologie"
+                        android:textColor="@color/primary_dark"
+                        android:textSize="13sp"
+                        android:textAllCaps="true"
+                        android:letterSpacing="0.08"
+                        android:fontFamily="sans-serif-medium"
+                        android:layout_marginBottom="16dp" />
 
                     <!-- Fréquence -->
                     <TextView
@@ -90,14 +134,15 @@
                         android:layout_height="wrap_content"
                         android:text="Fréquence par jour"
                         android:textColor="@color/text_primary"
-                        android:textSize="14sp"
-                        android:layout_marginBottom="8dp" />
+                        android:textSize="13sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:layout_marginBottom="6dp" />
 
                     <Spinner
                         android:id="@+id/sp_frequency"
                         android:layout_width="match_parent"
                         android:layout_height="56dp"
-                        android:layout_marginBottom="16dp"
+                        android:layout_marginBottom="20dp"
                         android:background="@drawable/spinner_background" />
 
                     <!-- Espacement entre les prises -->
@@ -106,46 +151,27 @@
                         android:layout_height="wrap_content"
                         android:text="Espacement entre les prises"
                         android:textColor="@color/text_primary"
-                        android:textSize="14sp"
-                        android:layout_marginBottom="8dp" />
+                        android:textSize="13sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:layout_marginBottom="6dp" />
 
-                    <LinearLayout
+                    <com.google.android.material.textfield.TextInputLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:layout_marginBottom="8dp">
+                        android:layout_marginBottom="8dp"
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                        app:boxStrokeColor="@color/primary_dark"
+                        app:hintTextColor="@color/primary_dark">
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/et_interval_hours"
+                            android:layout_width="match_parent"
+                            android:layout_height="56dp"
+                            android:hint="Minutes entre chaque prise"
+                            android:inputType="number"
+                            android:textColor="@color/text_primary"
+                            android:textSize="15sp" />
+                    </com.google.android.material.textfield.TextInputLayout>
 
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                            app:boxStrokeColor="@color/primary_dark"
-                            app:hintTextColor="@color/primary_dark">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/et_interval_hours"
-                                android:layout_width="match_parent"
-                                android:layout_height="56dp"
-                                android:hint="Heures entre chaque prise"
-                                android:inputType="number"
-                                android:textColor="@color/text_primary"
-                                android:textSize="15sp" />
-
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:text="heures"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="14sp" />
-
-                    </LinearLayout>
-
-                    <!-- Information dynamique -->
                     <TextView
                         android:id="@+id/tv_interval_info"
                         android:layout_width="wrap_content"
@@ -153,92 +179,113 @@
                         android:text=""
                         android:textColor="@color/accent_dark"
                         android:textSize="13sp"
-                        android:layout_marginBottom="16dp"
+                        android:layout_marginBottom="20dp"
                         android:visibility="gone" />
 
-                    <!-- Horaires des prises -->
+                    <!-- Séparateur -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="#E0E0E0"
+                        android:layout_marginBottom="20dp" />
+
+                    <!-- ── Titre section Horaires ── -->
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Horaires des prises"
+                        android:textColor="@color/primary_dark"
+                        android:textSize="13sp"
+                        android:textAllCaps="true"
+                        android:letterSpacing="0.08"
+                        android:fontFamily="sans-serif-medium"
+                        android:layout_marginBottom="16dp" />
+
+                    <!-- Premier horaire -->
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Horaires des prises"
+                        android:text="Premier horaire"
                         android:textColor="@color/text_primary"
-                        android:textSize="14sp"
-                        android:layout_marginBottom="8dp" />
+                        android:textSize="13sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:layout_marginBottom="6dp" />
 
-                    <!-- Premier horaire (saisi par l'utilisateur) -->
                     <com.google.android.material.textfield.TextInputLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="16dp"
+                        android:layout_marginBottom="20dp"
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         app:boxStrokeColor="@color/primary_dark"
                         app:hintTextColor="@color/primary_dark"
                         app:startIconDrawable="@drawable/ic_schedule"
                         app:startIconTint="@color/primary_dark">
-
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/et_first_time"
                             android:layout_width="match_parent"
                             android:layout_height="56dp"
-                            android:hint="Premier horaire (ex: 08:00)"
+                            android:hint="ex : 08:00"
                             android:inputType="time"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp" />
-
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <!-- Liste des horaires générés automatiquement -->
+                    <!-- Horaires générés -->
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Horaires générés :"
+                        android:text="Horaires générés"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp"
+                        android:fontFamily="sans-serif-medium"
                         android:layout_marginBottom="8dp" />
 
                     <com.google.android.material.chip.ChipGroup
                         android:id="@+id/chip_group_times"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp" />
+                        android:layout_marginBottom="20dp" />
+
+                    <!-- Séparateur -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="#E0E0E0"
+                        android:layout_marginBottom="20dp" />
+
+                    <!-- Boutons -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_cancel"
+                            android:layout_width="0dp"
+                            android:layout_height="52dp"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="8dp"
+                            android:text="Annuler"
+                            android:textAllCaps="false"
+                            app:cornerRadius="26dp"
+                            app:backgroundTint="@color/gray_light" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_save"
+                            android:layout_width="0dp"
+                            android:layout_height="52dp"
+                            android:layout_weight="1"
+                            android:layout_marginStart="8dp"
+                            android:text="Enregistrer"
+                            android:textAllCaps="false"
+                            app:cornerRadius="26dp"
+                            app:backgroundTint="@color/accent" />
+
+                    </LinearLayout>
 
                 </LinearLayout>
-
             </androidx.cardview.widget.CardView>
-
-            <!-- Boutons -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginTop="8dp">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_cancel"
-                    android:layout_width="0dp"
-                    android:layout_height="52dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="8dp"
-                    android:text="Annuler"
-                    android:textAllCaps="false"
-                    app:cornerRadius="26dp"
-                    app:backgroundTint="@color/gray_light" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_save"
-                    android:layout_width="0dp"
-                    android:layout_height="52dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="8dp"
-                    android:text="Enregistrer"
-                    android:textAllCaps="false"
-                    app:cornerRadius="26dp"
-                    app:backgroundTint="@color/accent" />
-
-            </LinearLayout>
-
         </LinearLayout>
-
     </ScrollView>
 
 </LinearLayout>

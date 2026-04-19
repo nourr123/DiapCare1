@@ -45,7 +45,13 @@
         <activity android:name=".activities.AppointmentFormActivity" android:exported="false" />
         <receiver android:name=".activities.NotificationReceiver" android:exported="false" />
         <activity android:name=".activities.NutritionActivity" android:exported="false" />
-
+        <receiver
+            android:name=".activities.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>
